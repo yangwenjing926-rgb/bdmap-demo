@@ -284,8 +284,11 @@
   .page-footer .sep { margin: 0 8px; color: #c9cfd9; }
 
   /* ===== 骨架屏（与模块结构同步） ===== */
-  .sk-hero { display: flex; gap: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; min-height: 250px; }
-  .sk-hero-photo { flex: 0 0 440px; width: 440px; aspect-ratio: 16 / 9; border-radius: 10px; align-self: center; }
+  .sk-hero { display: flex; gap: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .sk-hero-media { flex: 0 0 440px; width: 440px; display: flex; flex-direction: column; gap: 8px; align-self: center; }
+  .sk-hero-photo { width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; }
+  .sk-strip { display: flex; gap: 6px; }
+  .sk-strip i { flex: 0 0 64px; width: 64px; height: 44px; border-radius: 5px; }
   .sk-hero-lines { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 13px; }
   .sk-hero-lines .l1 { width: 44%; height: 18px; border-radius: 99px; }
   .sk-hero-lines .l2 { width: 30%; height: 14px; border-radius: 99px; }
@@ -294,8 +297,9 @@
   .sk-hero-lines .l5 { width: 26%; height: 26px; border-radius: 99px; }
   .sk-banner { margin-top: 14px; height: 286px; border-radius: 14px; }
   .sk-section { margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 20px; }
-  .sk-sec-head { width: 30%; height: 18px; border-radius: 99px; }
-  .sk-sec-chips { display: flex; gap: 8px; margin: 14px 0; }
+  .sk-tabs { display: flex; gap: 22px; margin-bottom: 15px; }
+  .sk-tabs i { display: block; width: 96px; height: 18px; border-radius: 99px; }
+  .sk-sec-chips { display: flex; gap: 8px; margin: 0 0 14px; }
   .sk-sec-chips i { display: block; width: 74px; height: 24px; border-radius: 999px; }
   .sk-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
   .sk-vcard { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
@@ -304,7 +308,7 @@
   .sk-vcard .ln.s { width: 62%; }
   .sk-vcard .ln.xs { width: 40%; margin: 6px 10px 3px; }
   .skeleton-card .sk-hero-photo, .sk-hero-lines .l1, .sk-hero-lines .l2, .sk-hero-lines .l3, .sk-hero-lines .l4, .sk-hero-lines .l5,
-  .sk-banner, .sk-sec-head, .sk-sec-chips i, .sk-vcard .im, .sk-vcard .ln {
+  .sk-strip i, .sk-banner, .sk-tabs i, .sk-sec-chips i, .sk-vcard .im, .sk-vcard .ln {
     background-image: linear-gradient(90deg, #eef1f6 25%, #f7f9fc 50%, #eef1f6 75%);
     background-size: 400% 100%;
     animation: shimmer 1.2s infinite linear;
@@ -642,16 +646,20 @@
       '</section>';
     }
 
-function skeletonHtml() {
-      var sk = '';
-      for (var n = 0; n < 6; n++) sk += '<div class="sk-vcard"><div class="im"></div><div class="ln"></div><div class="ln s"></div><div class="ln xs"></div></div>';
+    function skeletonHtml() {
+      var strip = '', sk = '', n;
+      for (n = 0; n < 5; n++) strip += '<i></i>';
+      for (n = 0; n < 6; n++) sk += '<div class="sk-vcard"><div class="im"></div><div class="ln"></div><div class="ln s"></div><div class="ln xs"></div></div>';
       return '<div class="skeleton-card">' +
         '<div class="sk-hero">' +
-          '<div class="sk-hero-photo"></div>' +
+          '<div class="sk-hero-media">' +
+            '<div class="sk-hero-photo"></div>' +
+            '<div class="sk-strip">' + strip + '</div>' +
+          '</div>' +
           '<div class="sk-hero-lines"><div class="l1"></div><div class="l2"></div><div class="l3"></div><div class="l4"></div><div class="l5"></div></div>' +
         '</div>' +
         '<div class="sk-banner"></div>' +
-        '<div class="sk-section"><div class="sk-sec-head"></div><div class="sk-sec-chips"><i></i><i></i><i></i><i></i></div><div class="sk-cards">' + sk + '</div></div>' +
+        '<div class="sk-section"><div class="sk-tabs"><i></i><i></i></div><div class="sk-sec-chips"><i></i><i></i><i></i><i></i></div><div class="sk-cards">' + sk + '</div></div>' +
       '</div>';
     }
 
