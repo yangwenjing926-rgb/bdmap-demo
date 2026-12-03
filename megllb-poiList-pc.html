@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>百度地图·优选商家</title>
+<style>
+  :root {
+    color-scheme: light;
+    --brand: #3385ff;          /* 百度地图经典主蓝 */
+    --brand-deep: #1e6ef5;
+    --brand-bg: #e8f2ff;
+    --page-bg: #f4f7fb;
+    --surface: #fff;
+    --ink: #1f2532;
+    --muted: #8a93a3;
+    --line: #e9eef5;
+    --red: #ff5343;
+    --red-deep: #ef3b2b;
+    --orange: #ff7800;
+    --green: #00b578;
+    --chip-blue: #3385ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-width: 1120px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--page-bg);
+  }
+
+  /* ===== 顶部：百度地图品牌 logo（官方素材） ===== */
+  .site-header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255, 255, 255, .92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header-inner {
+    max-width: 1440px; margin: 0 auto; padding: 0 24px;
+    height: 48px; display: flex; align-items: center;
+  }
+  .logo-img { height: 28px; display: block; }
+
+  .page { max-width: 1440px; margin: 0 auto; padding: 10px 24px 0; }
+
+  /* ===== 模块1：列表头（精选商家 + 服务保障） ===== */
+  .list-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .list-head h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: .5px; }
+  .badge-safety {
+    font-size: 12px; color: var(--brand-deep);
+    border: 1px solid rgba(51, 133, 255, .45);
+    background: var(--brand-bg);
+    border-radius: 4px;
+    padding: 3px 8px;
+    letter-spacing: 1px;
+  }
+
+  /* ===== 模块2：卡片流（三列；首屏 6 行铺满视口，行高流式自适应） ===== */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(6, minmax(min-content, 1fr));
+    grid-auto-rows: minmax(min-content, auto);
+    gap: 10px;
+    min-height: calc(100vh - 104px);   /* 首屏 3 列 6 行填满视口，页脚沉到第二屏 */
+  }
+  .merchant-card {
+    display: flex; gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: box-shadow .2s ease, border-color .2s ease, transform .2s ease;
+  }
+  .merchant-card:hover {
+    border-color: rgba(51, 133, 255, .55);
+    box-shadow: 0 8px 22px rgba(30, 110, 245, .10);
+    transform: translateY(-2px);
+  }
+  .shop-photo {
+    flex: 0 0 96px; width: 96px; height: 96px;
+    border-radius: 8px; overflow: hidden;
+    background: #eef1f5; align-self: center;
+  }
+  .shop-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .shop-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+  .shop-name {
+    margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .shop-name .name-text {
+    flex: 1; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .verify-badge { width: 13px; height: 13px; flex: 0 0 13px; }
+
+  /* 评分/评价数 单独一行 */
+  .shop-score {
+    margin-top: 4px;
+    display: flex; align-items: baseline; gap: 5px;
+    line-height: 1.4;
+  }
+  .shop-score .score { color: var(--orange); font-weight: 800; font-size: 15px; }
+  .shop-score .unit { color: var(--orange); font-size: 11px; }
+  .shop-score .comment { color: var(--muted); font-size: 11px; }
+
+  /* 营业状态/地址 单独一行 */
+  .shop-addr {
+    margin-top: 1px;
+    display: flex; align-items: baseline; gap: 4px;
+    font-size: 11px; line-height: 1.5; color: var(--muted);
+    white-space: nowrap; overflow: hidden;
+  }
+  .shop-addr .open { color: var(--green); font-weight: 600; }
+  .shop-addr .addr { overflow: hidden; text-overflow: ellipsis; }
+
+  /* 标签：与线上竖版一致（灰色细描边小圆角，「精选好店」浅红底深棕字）；最多两行超出截断；按钮同区右置 */
+  .shop-foot { display: flex; align-items: flex-end; gap: 8px; margin-top: 7px; }
+  .shop-tags {
+    flex: 1; min-width: 0;
+    display: flex; gap: 5px 4px; flex-wrap: wrap;
+    max-height: 37px; overflow: hidden;
+  }
+  .shop-tags span {
+    height: 16px; font-size: 10px; line-height: 15px; color: #5c6373; background: transparent;
+    border: .5px solid #d0d3d9; border-radius: 2px; padding: 0 4px; white-space: nowrap;
+  }
+  .shop-tags .tag-primary { border-color: transparent; background: #feeae6; color: #6f1c00; }
+  .btn-call {
+    flex: 0 0 auto;
+    border: 0; cursor: pointer;
+    background: linear-gradient(180deg, var(--red), var(--red-deep));
+    color: #fff; font-size: 11px; font-weight: 600; letter-spacing: 2px;
+    padding: 6px 16px; border-radius: 999px;
+    box-shadow: 0 3px 8px rgba(255, 83, 67, .30);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-call:hover { transform: translateY(-1px); box-shadow: 0 5px 12px rgba(255, 83, 67, .40); }
+  .btn-call:active { transform: translateY(0); }
+
+  /* ===== 骨架屏（与真实卡片结构同步：96缩略图 + 店名行 + 评分行 + 地址行 + 标签+按钮行） ===== */
+  .skeleton-card {
+    display: flex; gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+  .sk-thumb {
+    flex: 0 0 96px; width: 96px; height: 96px; border-radius: 8px;
+    align-self: center;
+  }
+  .sk-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .sk-row { display: flex; align-items: center; gap: 6px; }
+  .sk-name { height: 14px; border-radius: 99px; width: 68%; }
+  .sk-score { height: 11px; border-radius: 99px; width: 22%; }
+  .sk-addr  { height: 10px; border-radius: 99px; width: 85%; }
+  .sk-tag   { height: 14px; border-radius: 2px; width: 48px; }
+  .sk-tag.w2 { width: 60px; }
+  .sk-tag.w3 { width: 52px; }
+  .sk-btn   { flex: 0 0 72px; height: 26px; border-radius: 999px; margin-left: auto; }
+  :root { --sk: #eef1f6; }
+  .skeleton-card .sk-thumb,
+  .skeleton-card .sk-name, .skeleton-card .sk-score, .skeleton-card .sk-addr,
+  .skeleton-card .sk-tag, .skeleton-card .sk-btn {
+    background-image: linear-gradient(90deg, #eef1f6 25%, #f7f9fc 50%, #eef1f6 75%);
+    background-size: 400% 100%;
+    animation: shimmer 1.2s infinite linear;
+  }
+  @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+  /* ===== 全宽面板：网络失败 / 无结果 ===== */
+  .grid-panel {
+    grid-column: 1 / -1;
+    min-height: 58vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px;
+  }
+  .grid-panel .panel-title { margin: 0; font-size: 14px; color: #4c5462; font-weight: 400; }
+  .grid-panel .panel-title b { color: var(--ink); font-weight: 600; }
+  .retry-btn {
+    border: 1px solid var(--brand); border-radius: 999px;
+    background: #fff; color: var(--brand-deep);
+    font-size: 13px; padding: 8px 34px; cursor: pointer;
+    transition: background .15s ease;
+  }
+  .retry-btn:hover { background: var(--brand-bg); }
+
+  /* ===== 加载/触底提示 ===== */
+  .list-status {
+    padding: 14px 0 4px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .list-status .done::before { content: "— "; }
+  .list-status .done::after { content: " —"; }
+  .spinner {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid #d3dcea; border-top-color: var(--brand);
+    border-radius: 50%;
+    vertical-align: -2px; margin-right: 6px;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== 模块3：页脚（单行弱化） ===== */
+  .page-footer {
+    margin-top: 18px;
+    padding-bottom: 18px;
+    text-align: center;
+    font-size: 12px;
+    color: #a5acb8;
+  }
+  .page-footer .sep { margin: 0 8px; color: #c9cfd9; }
+
+  /* ===== 模块4：扫码拨打弹窗 ===== */
+  .modal-mask {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(18, 26, 43, .5);
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    position: relative; width: 340px;
+    background: #fff; border-radius: 16px;
+    padding: 24px 28px 26px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(12, 20, 40, .28);
+    animation: pop .18s ease;
+  }
+  @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-title { font-size: 16px; font-weight: 700; margin: 0; }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px;
+    width: 28px; height: 28px; border: 0; border-radius: 50%;
+    background: #f2f4f8; color: #7c8494; font-size: 14px; line-height: 1; cursor: pointer;
+  }
+  .modal-close:hover { background: #e8ebf1; }
+
+  .qr-wrap {
+    position: relative;
+    width: 192px; height: 192px; margin: 18px auto 0;
+    border: 1px solid #edeff3; border-radius: 8px; padding: 8px;
+  }
+  .qr-wrap img, .qr-wrap canvas { width: 100% !important; height: 100% !important; display: block; }
+  .qr-wrap.expired::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: rgba(255, 255, 255, .92);
+    border-radius: 7px;
+  }
+  .qr-expired-tip {
+    position: absolute; inset: 0; z-index: 1;
+    display: none;
+    flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  }
+  .modal.expired .qr-expired-tip { display: flex; }
+  .qr-expired-tip .t1 { font-size: 14px; font-weight: 600; color: #4c5462; }
+  .qr-expired-tip .t2 { font-size: 12px; color: var(--brand-deep); text-decoration: underline; cursor: pointer; }
+
+  .modal-phone-row {
+    margin-top: 14px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .modal-phone { font-size: 20px; font-weight: 700; letter-spacing: 2px; }
+  .btn-copy {
+    border: 1px solid #cfe0ff; border-radius: 999px;
+    background: var(--brand-bg); color: var(--brand-deep);
+    font-size: 12px; padding: 4px 12px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+    transition: background .15s ease;
+  }
+  .btn-copy:hover { background: #dcebff; }
+  .btn-copy.copied { border-color: #b5e8cf; background: #e7f9ef; color: #00954f; }
+  .btn-copy svg { width: 12px; height: 12px; }
+
+  .modal-count {
+    margin-top: 10px; font-size: 13px; color: #4d5460;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .chip {
+    min-width: 26px; padding: 3px 6px; border-radius: 5px;
+    background: var(--chip-blue); color: #fff; font-weight: 700; font-size: 13px; text-align: center;
+  }
+  .unit { margin: 0 2px; }
+  .modal.expired .modal-count { display: none; }
+</style>
+</head>
+<body>
+  <!-- 顶部：百度地图品牌 logo（官方素材） -->
+  <header class="site-header">
+    <div class="site-header-inner">
+      <img class="logo-img" src="assets/logo-baidu-map.png" alt="百度地图" />
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- 模块1：列表头 -->
+    <header class="list-head">
+      <h1>精选商家</h1>
+      <span class="badge-safety">服务保障</span>
+    </header>
+
+    <!-- 模块2：紧凑卡片流（三态：骨架 / 成功 / 失败 / 空结果） -->
+    <section class="card-grid" id="cardGrid" aria-label="精选商家列表"></section>
+    <div class="list-status" id="listStatus"></div>
+  </main>
+
+  <!-- 模块3：页脚（单行弱化） -->
+  <footer class="page-footer">
+    北京百度网讯科技有限公司<span class="sep">|</span>北京市海淀区上地十街10号百度大厦三层<span class="sep">|</span>010-59928888<span class="sep">|</span>京ICP证030173号
+  </footer>
+
+  <!-- 模块4：扫码拨打弹窗 -->
+  <div class="modal-mask" id="callMask" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal" id="callModal">
+      <button class="modal-close" id="modalClose" aria-label="关闭">✕</button>
+      <h2 class="modal-title" id="modalTitle">手机扫码或输入号码拨打</h2>
+      <div class="qr-wrap" id="qrBox">
+        <div class="qr-expired-tip">
+          <span class="t1">二维码已过期</span>
+          <span class="t2" id="refreshInTip">点击刷新二维码</span>
+        </div>
+      </div>
+      <div class="modal-phone-row">
+        <span class="modal-phone">15910598398</span>
+        <button class="btn-copy" id="btnCopy" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <span id="copyText">复制</span>
+        </button>
+      </div>
+      <div class="modal-count">
+        <span>距离号码失效还剩</span>
+        <span class="chip" id="chipM">02</span><span class="unit">分</span>
+        <span class="chip" id="chipS">00</span><span class="unit">秒</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    /* ============ 数据：第一页为线上真实商家（顺序与线上一致），后续为同款式演示数据 ============ */
+    var TAG_A = ["精选好店", "中高考补习", "春季高考辅导", "课外辅导", "课后辅导", "高考辅导", "高三辅导"];
+    var TAG_B = ["精选好店", "高三辅导", "高考辅导", "中高考补习", "春季高考辅导", "升学辅导", "高中复读"];
+    var TAG_C = ["精选好店", "收录2年", "环境优雅", "服务热情", "价格公道", "快速响应", "连锁门店"];
+    var TAG_D = ["精选好店", "收录2年", "化学辅导", "数学辅导", "志愿填报", "学业规划", "学业测评"];
+
+    var REAL = [
+      { name: "聚能教育一对一辅导(宣武分校)",  score: "4.3", comment: "",    addr: "北京市西城区宣武门外大街6号庄胜广场办公楼第一座西翼", img: "assets/shop-a.jpg", tags: TAG_A },
+      { name: "聚能教育一对一辅导(劲松分校)",  score: "",    comment: "",    addr: "北京市朝阳区东三环南路顺海文大厦A座",               img: "assets/shop-a.jpg", tags: TAG_A },
+      { name: "聚能教育一对一辅导(西直门分校)", score: "4.0", comment: "",    addr: "西城区凯德茂西环广场T2座",                            img: "assets/shop-a.jpg", tags: TAG_B },
+      { name: "聚能教育一对一辅导(北师大分校)", score: "4.3", comment: "",    addr: "北京市海淀区北太平庄路18号城建大厦A座",               img: "assets/shop-a.jpg", tags: TAG_B },
+      { name: "聚能教育一对一辅导(公主坟分校)", score: "",    comment: "",    addr: "北京市海淀区复兴路甲23号城乡购物中心",                 img: "assets/shop-a.jpg", tags: TAG_A },
+      { name: "聚能教育一对一辅导(亚运村分校)", score: "4.0", comment: "",    addr: "北京市朝阳区慧忠里103号洛克时代大厦B座(安立路与大屯路交汇口)", img: "assets/shop-a.jpg", tags: TAG_A },
+      { name: "聚能教育(人大校区)",              score: "",    comment: "",    addr: "北京市海淀区海淀街道海淀路35号中关村大厦",             img: "assets/shop-a.jpg", tags: TAG_A },
+      { name: "聚能教育一对一辅导(亦庄分校)",   score: "",    comment: "",    addr: "北京市经济技术开发区荣京东街3号荣京丽都",              img: "assets/shop-a.jpg", tags: TAG_B },
+      { name: "京督学府一对一辅导(东直门校区)", score: "4.9", comment: "",    addr: "北京市东城区东直门外大街46号",                         img: "assets/shop-b.jpg", tags: TAG_C },
+      { name: "京督学府一对一辅导(阜成门校区)", score: "4.8", comment: "9人已评价", addr: "北京市西城区阜成门外大街2号",                     img: "assets/shop-b.jpg", tags: TAG_D }
+    ];
+
+    var JU = ["苏州街分校", "望京分校", "五道口分校", "国贸分校", "双井分校", "丽泽分校", "磁器口分校", "学院路分校"];
+    var JX = ["朝阳门校区", "德胜门校区", "复兴门校区", "车公庄校区", "北新桥校区", "潘家园校区", "安贞校区", "广渠门校区"];
+    var OTHER = ["阳光培优一对一辅导(中关村校区)", "博雅学堂一对一辅导(黄庄校区)", "思远教育一对一辅导(望京校区)", "启明星个性化学业辅导(和平里校区)", "成达教育一对一辅导(五棵松校区)", "学之行一对一辅导(六里桥校区)"];
+    var SRC = [["4.5", 2], ["4.6", 1], ["", ""], ["4.9", 1], ["4.3", 2], ["5.0", 4], ["4.8", 3], ["4.5", 2]];
+    function makeJu(prefix) { return JU.map(function (c, i) {
+      var s = SRC[i % SRC.length];
+      return { name: prefix + "一对一辅导(" + c + ")", score: s[0], comment: s[1] ? s[1] + "人已评价" : "", addr: ["北京市朝阳区" + c + "路", "北京市海淀区" + c + "街", "北京市西城区" + c + "南街"][i % 3] + "1号", img: "assets/shop-a.jpg", tags: i % 2 ? TAG_B : TAG_A };
+    }); }
+    function makeJx(prefix) { return JX.map(function (c, i) {
+      var s = SRC[(i + 3) % SRC.length];
+      return { name: prefix + "一对一辅导(" + c + ")", score: s[0], comment: s[1] ? s[1] + "人已评价" : "", addr: ["北京市东城区" + c + "胡同", "北京市西城区" + c + "大街", "北京市朝阳区" + c + "路"][i % 3] + "2号", img: "assets/shop-b.jpg", tags: i % 3 === 0 ? TAG_C : TAG_D };
+    }); }
+    var OTHER_D = OTHER.map(function (n, i) {
+      return { name: n, score: ["5.0", "4.7", "4.4", "", "4.9", "4.6"][i], comment: [3, 12, "", "", 6, 8][i] ? [3, 12, "", "", 6, 8][i] + "人已评价" : "", addr: ["北京市海淀区中关村大街", "北京市朝阳区和平里东街", "北京市丰台区六里桥"][i % 3] + (i + 10) + "号", img: i % 2 ? "assets/shop-b.jpg" : "assets/shop-a.jpg", tags: i % 3 === 0 ? TAG_D : TAG_A };
+    });
+
+    var PAGES = [
+      REAL.concat(makeJu("聚能教育")),
+      makeJx("京督学府").concat(makeJu("聚能教育").slice(0, 8)).concat(OTHER_D.slice(0, 2)),
+      OTHER_D.slice(2).concat(makeJu("聚能教育").slice(4))
+    ];
+
+    var PHONE = "15910598398";
+    /* 三态演示开关：?state=success | timeout | empty（默认 success） */
+    var DEMO_STATE = new URLSearchParams(location.search).get("state") || "success";
+    var QUERY = new URLSearchParams(location.search).get("q") || "附近英语培训";
+
+    var grid = document.getElementById("cardGrid");
+    var statusEl = document.getElementById("listStatus");
+
+    function cardHtml(d) {
+      var scoreRow = d.score
+        ? '<div class="shop-score"><span class="score">' + d.score + '</span><span class="unit">分</span>' + (d.comment ? '<span class="comment">' + d.comment + '</span>' : '') + '</div>'
+        : '<div class="shop-score"></div>';
+      var tags = d.tags.map(function (t) { return '<span class="' + (t === "精选好店" ? "tag-primary" : "") + '">' + t + '</span>'; }).join("");
+      return '<article class="merchant-card">' +
+        '<div class="shop-photo"><img src="' + d.img + '" alt="" /></div>' +
+        '<div class="shop-info">' +
+          '<h2 class="shop-name"><span class="name-text">' + d.name + '</span><img class="verify-badge" src="assets/verify-badge.png" alt="认证" /></h2>' +
+          scoreRow +
+          '<div class="shop-addr"><span class="open">营业中</span><span class="addr">' + d.addr + '</span></div>' +
+          '<div class="shop-foot"><div class="shop-tags">' + tags + '</div>' +
+          '<button class="btn-call" type="button">立即拨打</button></div>' +
+        '</div>' +
+      '</article>';
+    }
+
+    function skeletonHtml() {
+      var sk = '', n;
+      for (n = 0; n < 18; n++) {
+        sk += '<div class="skeleton-card">' +
+          '<div class="sk-thumb"></div>' +
+          '<div class="sk-lines"><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div><div class="sk-line w4"></div></div>' +
+          '<div class="sk-pill"></div>' +
+        '</div>';
+      }
+      return sk;
+    }
+
+    /* ============ 三态 + 无限滚动 ============ */
+    var pageIdx = 0, loading = false, finished = false, firstLoaded = false;
+    function setStatus(html) { statusEl.innerHTML = html || ""; }
+
+    function showError() {
+      grid.innerHTML =
+        '<div class="grid-panel">' +
+          '<svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">' +
+            '<circle cx="60" cy="60" r="54" fill="#eef2f8"/>' +
+            '<path d="M35 66a13 13 0 0 1 2-26 18 18 0 0 1 35-5 15 15 0 0 1 12 16 12 12 0 0 1-2 24z" fill="#cfd8e6"/>' +
+            '<rect x="57.5" y="52" width="5" height="18" rx="2.5" fill="#8fa3c2"/>' +
+            '<circle cx="60" cy="77" r="3" fill="#8fa3c2"/>' +
+          '</svg>' +
+          '<p class="panel-title">网络加载失败</p>' +
+          '<button class="retry-btn" id="retryBtn" type="button">重新加载</button>' +
+        '</div>';
+      document.getElementById("retryBtn").addEventListener("click", resetAndReload);
+    }
+    function showEmpty() {
+      grid.innerHTML =
+        '<div class="grid-panel">' +
+          '<svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">' +
+            '<circle cx="52" cy="58" r="42" fill="#eef2f8"/>' +
+            '<path d="M38 38h20l10 10v26a3 3 0 0 1-3 3H41a3 3 0 0 1-3-3V41a3 3 0 0 1 3-3z" fill="#fff" stroke="#cfd8e6" stroke-width="3"/>' +
+            '<path d="M58 38l10 10h-10z" fill="#e4eaf2" stroke="#cfd8e6" stroke-width="3"/>' +
+            '<text x="43" y="58" font-size="10" fill="#8fa3c2" font-weight="700">du</text>' +
+            '<circle cx="56" cy="56" r="15" fill="#fff" stroke="#9db1cf" stroke-width="5"/>' +
+            '<path d="M67 67l12 12" stroke="#9db1cf" stroke-width="5" stroke-linecap="round"/>' +
+          '</svg>' +
+          '<p class="panel-title">没找到「<b>' + QUERY + '</b>」相关商家</p>' +
+        '</div>';
+    }
+
+    function resetAndReload() {
+      grid.innerHTML = ""; setStatus("");
+      loading = false; finished = false; firstLoaded = false; pageIdx = 0;
+      loadNext();
+    }
+
+    function loadNext() {
+      if (loading || finished) return;
+      loading = true;
+
+      if (!firstLoaded) {
+        /* 首次请求：先展示骨架屏 */
+        grid.innerHTML = skeletonHtml();
+        setStatus("");
+        setTimeout(function () {
+          if (DEMO_STATE === "timeout") { loading = false; showError(); return; }
+          if (DEMO_STATE === "empty")   { finished = true; showEmpty(); setStatus(""); return; }
+          firstLoaded = true;
+          appendPage();
+        }, 700);
+        return;
+      }
+
+      /* 滚动加载后续页 */
+      setStatus('<span class="spinner"></span>加载中…');
+      setTimeout(function () {
+        appendPage();
+        if (pageIdx >= PAGES.length) {
+          finished = true;
+          setStatus('<span class="done">没有更多结果了</span>');
+        } else {
+          setStatus("");
+        }
+      }, 600);
+    }
+
+    function appendPage() {
+      if (pageIdx === 0) grid.innerHTML = "";        /* 首次成功：清除骨架屏 */
+      if (pageIdx < PAGES.length) {
+        grid.insertAdjacentHTML("beforeend", PAGES[pageIdx++].map(cardHtml).join(""));
+      }
+      loading = false;
+      setTimeout(checkNearBottom, 0);                /* 追加后内容仍不足一屏时继续加载 */
+    }
+
+    /* 下滑加载：哨兵距视口底部 200px 内即请求下一页 */
+    var sentinel = document.createElement("div");
+    sentinel.style.height = "1px";
+    grid.insertAdjacentElement("afterend", sentinel);
+    function checkNearBottom() {
+      if (loading || finished) return;
+      if (sentinel.getBoundingClientRect().top < window.innerHeight + 200) loadNext();
+    }
+    window.addEventListener("scroll", checkNearBottom, { passive: true });
+    window.addEventListener("resize", checkNearBottom);
+    loadNext();
+
+    /* ============ 扫码拨打弹窗 ============ */
+    var TOTAL = 120, LEFT = TOTAL;                    /* 号码有效期：2 分钟 */
+    var mask = document.getElementById("callMask");
+    var modal = document.getElementById("callModal");
+    var qrBox = document.getElementById("qrBox");
+    var chipM = document.getElementById("chipM"), chipS = document.getElementById("chipS");
+    var refreshInTip = document.getElementById("refreshInTip");
+
+    function pad(n) { return n < 10 ? "0" + n : "" + n; }
+    function renderQR() {
+      qrBox.querySelectorAll("img, canvas").forEach(function (n) { n.remove(); });
+      if (window.QRCode) {
+        new QRCode(qrBox, {
+          text: "tel:" + PHONE, width: 174, height: 174,
+          colorDark: "#111111", colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        var img = new Image();
+        img.src = "https://api.qrserver.com/v1/create-qr-code/?size=174x174&data=" + encodeURIComponent("tel:" + PHONE);
+        qrBox.appendChild(img);
+      }
+    }
+    function renderCount() {
+      chipM.textContent = pad(Math.floor(LEFT / 60));
+      chipS.textContent = pad(LEFT % 60);
+    }
+    function setExpired(on) {
+      qrBox.classList.toggle("expired", on);
+      modal.classList.toggle("expired", on);
+    }
+    function refreshQR() {
+      renderQR(); setExpired(false); LEFT = TOTAL; renderCount();
+    }
+    function openModal() {
+      refreshQR();
+      mask.classList.add("show");
+    }
+    function closeModal() { mask.classList.remove("show"); }
+
+    setInterval(function () {
+      if (!mask.classList.contains("show") || modal.classList.contains("expired")) return;
+      LEFT--;
+      if (LEFT <= 0) { LEFT = 0; renderCount(); setExpired(true); return; }
+      renderCount();
+    }, 1000);
+
+    refreshInTip.addEventListener("click", refreshQR);
+
+    /* 卡片为动态渲染，事件走 grid 事件委托：点卡片进详情页，点拨打按钮开弹窗 */
+    grid.addEventListener("click", function (e) {
+      var btn = e.target.closest(".btn-call");
+      if (btn) { openModal(); return; }
+      var card = e.target.closest(".merchant-card");
+      if (card) location.href = "megllb-poi-detail-pc.html";
+    });
+    document.getElementById("modalClose").addEventListener("click", closeModal);
+    mask.addEventListener("click", function (e) { if (e.target === mask) closeModal(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
+
+    /* ============ 复制手机号 ============ */
+    var btnCopy = document.getElementById("btnCopy");
+    var copyText = document.getElementById("copyText");
+    function markCopied() {
+      btnCopy.classList.add("copied");
+      copyText.textContent = "已复制";
+      setTimeout(function () {
+        btnCopy.classList.remove("copied");
+        copyText.textContent = "复制";
+      }, 1500);
+    }
+    btnCopy.addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(PHONE).then(markCopied, function () { fallbackCopy(); });
+      } else { fallbackCopy(); }
+    });
+    function fallbackCopy() {
+      var ta = document.createElement("textarea");
+      ta.value = PHONE;
+      ta.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); markCopied(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  </script>
+</body>
+</html>
