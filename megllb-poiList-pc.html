@@ -44,7 +44,7 @@
   }
   .logo-img { height: 28px; display: block; }
 
-  .page { flex: 1 0 auto; min-height: calc(100vh - 49px); max-width: 1440px; margin: 0 auto; padding: 10px 24px 0; }
+  .page { flex: 1 0 auto; width: 100%; max-width: 1440px; margin: 0 auto; padding: 10px 24px 0; }
 
   /* ===== 模块1：列表头（精选商家 + 服务保障） ===== */
   .list-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
@@ -187,6 +187,8 @@
     display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 14px;
   }
+  /* 失败/空结果：解除网格撑高，让页脚回到首屏底部 */
+  .card-grid.is-panel { min-height: 0; }
   .grid-panel .panel-title { margin: 0; font-size: 14px; color: #4c5462; font-weight: 400; }
   .grid-panel .panel-title b { color: var(--ink); font-weight: 600; }
   .retry-btn {
@@ -456,6 +458,7 @@
     function setStatus(html) { statusEl.innerHTML = html || ""; }
 
     function showError(title) {
+      grid.classList.add("is-panel");
       grid.innerHTML =
         '<div class="grid-panel">' +
           '<svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">' +
@@ -470,6 +473,7 @@
       document.getElementById("retryBtn").addEventListener("click", resetAndReload);
     }
     function showEmpty() {
+      grid.classList.add("is-panel");
       grid.innerHTML =
         '<div class="grid-panel">' +
           '<svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">' +
@@ -485,6 +489,7 @@
     }
 
     function resetAndReload() {
+      grid.classList.remove("is-panel");
       grid.innerHTML = ""; setStatus("");
       loading = false; finished = false; firstLoaded = false; pageIdx = 0;
       loadNext();
@@ -500,7 +505,7 @@
         setStatus("");
         setTimeout(function () {
           /* 超时与失败视为同一种状态，统一展示「网络加载超时」 */
-          if (DEMO_STATE === "timeout" || DEMO_STATE === "error") { loading = false; showError("网络加载超时"); return; }
+          if (DEMO_STATE === "timeout" || DEMO_STATE === "error") { loading = false; finished = true; showError("网络加载超时"); return; }
           if (DEMO_STATE === "empty")   { finished = true; showEmpty(); setStatus(""); return; }
           firstLoaded = true;
           appendPage();
