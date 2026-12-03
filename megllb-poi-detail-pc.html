@@ -555,6 +555,7 @@
     var GOODS_URL = "https://isite.baidu.com/site/wjz51jvdc/b73df693-0193-402f-ab61-6e08e2e53b1f?wid=4b534c47-80be-4a12-71fc-179621238850_0_0&ch=73&isFromBdMapPoi=1&rank=365&crd=&ad_fe_params=%7B%22plan_id%22%3A%22126290536249%22%2C%22click_id%22%3A%22wx0wums623znz4os01%22%2C%22llb_acc_id%22%3A%22__llb_acc_id__%22%2C%22llb_plan_id%22%3A%22__llb_plan_id__%22%2C%22fr%22%3A%22weixin_search%22%2C%22src%22%3A%22tencent_gdt.8045.FlowBo%22%2C%22user_id%22%3A%2268058045%22%2C%22unit_id%22%3A%22126355207521%22%2C%22request_id%22%3A%22wx0wums623znz4os%22%2C%22typeocpc%22%3A%22ocpc%22%2C%22req_id%22%3A%22adSearchAs_916065254335850496%22%2C%22cardName%22%3A%22jingxuanfuwu%22%2C%22ch%22%3A%2273%22%2C%22meg_plan_id%22%3A%22719586%22%2C%22meg_sub_plan_id%22%3A%222458359600%22%7D&shopId=210724158&source=1";
 
     var PHONE = "15910598398";
+    /* 三态演示开关：?state=success | timeout(=error)（默认 success） */
     var DEMO_STATE = new URLSearchParams(location.search).get("state") || "success";
     var view = document.getElementById("detailView");
     var STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>';
@@ -679,8 +680,8 @@
     function loadDetail() {
       view.innerHTML = skeletonHtml();
       setTimeout(function () {
-        if (DEMO_STATE === "timeout") { view.innerHTML = panelHtml("网络加载超时"); bindRetry(); return; }
-        if (DEMO_STATE === "error")   { view.innerHTML = panelHtml("网络加载失败"); bindRetry(); return; }
+        /* 超时与失败视为同一种状态，统一展示「网络加载超时」 */
+        if (DEMO_STATE === "timeout" || DEMO_STATE === "error") { view.innerHTML = panelHtml("网络加载超时"); bindRetry(); return; }
         view.innerHTML = heroHtml() +
           '<div class="ad-carousel" id="adCarousel">' +
             '<img id="adImg" src="' + DATA.banners[0] + '" alt="小初高1V1" />' +
