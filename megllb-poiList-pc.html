@@ -57,14 +57,12 @@
     letter-spacing: 1px;
   }
 
-  /* ===== 模块2：卡片流（三列；首屏 6 行铺满视口，行高流式自适应） ===== */
+  /* ===== 模块2：卡片流（三列；首屏 5.5 行铺满视口，行高流式自适应） ===== */
   .card-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(6, minmax(min-content, 1fr));
-    grid-auto-rows: minmax(min-content, auto);
+    grid-auto-rows: max(120px, calc((100vh - 154px) / 5.5));
     gap: 10px;
-    min-height: calc(100vh - 104px);   /* 首屏 3 列 6 行填满视口，页脚沉到第二屏 */
   }
   .merchant-card {
     display: flex; gap: 12px;
@@ -118,12 +116,12 @@
   .shop-addr .open { color: var(--green); font-weight: 600; }
   .shop-addr .addr { overflow: hidden; text-overflow: ellipsis; }
 
-  /* 标签：与线上竖版一致（灰色细描边小圆角，「精选好店」浅红底深棕字）；最多两行超出截断；按钮同区右置 */
+  /* 标签：与线上竖版一致（灰色细描边小圆角，「精选好店」浅红底深棕字）；最多一行超出截断；按钮同区右置 */
   .shop-foot { display: flex; align-items: flex-end; gap: 8px; margin-top: 7px; }
   .shop-tags {
     flex: 1; min-width: 0;
-    display: flex; gap: 5px 4px; flex-wrap: wrap;
-    max-height: 37px; overflow: hidden;
+    display: flex; gap: 5px 4px; flex-wrap: nowrap;
+    max-height: 16px; overflow: hidden;
   }
   .shop-tags span {
     height: 16px; font-size: 10px; line-height: 15px; color: #5c6373; background: transparent;
