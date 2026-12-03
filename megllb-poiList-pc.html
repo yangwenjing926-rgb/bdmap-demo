@@ -386,7 +386,7 @@
     ];
 
     var PHONE = "15910598398";
-    /* 三态演示开关：?state=success | timeout | empty（默认 success） */
+    /* 三态演示开关：?state=success | timeout | error | empty（默认 success） */
     var DEMO_STATE = new URLSearchParams(location.search).get("state") || "success";
     var QUERY = new URLSearchParams(location.search).get("q") || "附近英语培训";
 
@@ -411,14 +411,18 @@
     }
 
     function skeletonHtml() {
-      var sk = '', n;
-      for (n = 0; n < 18; n++) {
-        sk += '<div class="skeleton-card">' +
+      var card =
+        '<div class="skeleton-card">' +
           '<div class="sk-thumb"></div>' +
-          '<div class="sk-lines"><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div><div class="sk-line w4"></div></div>' +
-          '<div class="sk-pill"></div>' +
+          '<div class="sk-body">' +
+            '<div class="sk-name"></div>' +
+            '<div class="sk-row"><div class="sk-score"></div></div>' +
+            '<div class="sk-addr"></div>' +
+            '<div class="sk-row"><div class="sk-tag"></div><div class="sk-tag w2"></div><div class="sk-tag w3"></div><div class="sk-btn"></div></div>' +
+          '</div>' +
         '</div>';
-      }
+      var sk = '', n;
+      for (n = 0; n < 18; n++) sk += card;
       return sk;
     }
 
@@ -426,7 +430,7 @@
     var pageIdx = 0, loading = false, finished = false, firstLoaded = false;
     function setStatus(html) { statusEl.innerHTML = html || ""; }
 
-    function showError() {
+    function showError(title) {
       grid.innerHTML =
         '<div class="grid-panel">' +
           '<svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">' +
@@ -435,7 +439,7 @@
             '<rect x="57.5" y="52" width="5" height="18" rx="2.5" fill="#8fa3c2"/>' +
             '<circle cx="60" cy="77" r="3" fill="#8fa3c2"/>' +
           '</svg>' +
-          '<p class="panel-title">网络加载失败</p>' +
+          '<p class="panel-title">' + (title || "网络加载失败") + '</p>' +
           '<button class="retry-btn" id="retryBtn" type="button">重新加载</button>' +
         '</div>';
       document.getElementById("retryBtn").addEventListener("click", resetAndReload);
@@ -470,7 +474,8 @@
         grid.innerHTML = skeletonHtml();
         setStatus("");
         setTimeout(function () {
-          if (DEMO_STATE === "timeout") { loading = false; showError(); return; }
+          if (DEMO_STATE === "timeout") { loading = false; showError("网络加载超时"); return; }
+          if (DEMO_STATE === "error")   { loading = false; showError("网络加载失败"); return; }
           if (DEMO_STATE === "empty")   { finished = true; showEmpty(); setStatus(""); return; }
           firstLoaded = true;
           appendPage();
