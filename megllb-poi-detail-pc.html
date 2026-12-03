@@ -28,6 +28,7 @@
   body {
     margin: 0;
     min-width: 1120px;
+    display: flex; flex-direction: column; min-height: 100vh;   /* 页脚始终贴底，各状态与正常态一致 */
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
     color: var(--ink);
     background: var(--page-bg);
@@ -46,7 +47,7 @@
   }
   .logo-img { height: 28px; display: block; }
 
-  .page { max-width: 1440px; margin: 0 auto; padding: 14px 24px 0; }
+  .page { flex: 1 0 auto; min-height: calc(100vh - 49px); max-width: 1440px; margin: 0 auto; padding: 14px 24px 0; }
 
   /* ===== 模块1：商家信息卡（轮播 + 信息纵铺，无角标） ===== */
   .shop-hero {
@@ -276,6 +277,7 @@
 
   /* ===== 页脚（单行弱化，与列表页一致） ===== */
   .page-footer {
+    flex: 0 0 auto;
     margin-top: 18px; padding-bottom: 20px;
     text-align: center;
     font-size: 12px;
