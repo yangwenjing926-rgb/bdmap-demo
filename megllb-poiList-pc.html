@@ -82,11 +82,12 @@
     transform: translateY(-2px);
   }
   .shop-photo {
-    flex: 0 0 112px; width: 112px; align-self: stretch;   /* 高度随卡片内容伸展，与文字列上下对齐 */
+    flex: 0 0 112px; width: 112px; align-self: stretch;   /* 高度随卡片内容伸展，保证与文字列上下对齐 */
     border-radius: 8px; overflow: hidden;
     background: #eef1f5;
   }
-  .shop-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* 主图 1:1 且不裁切：方形图片在容器内等比完整显示 */
+  .shop-photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
   .shop-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
   .shop-name {
@@ -100,8 +101,9 @@
   .verify-badge { width: 13px; height: 13px; flex: 0 0 13px; }
 
   /* 评分/评价数 单独一行 */
+  /* 评分/评价数 单独一行；无评分时该行留空但占位，其他组件位置不变 */
   .shop-score {
-    margin-top: 2px;
+    margin-top: 2px; min-height: 21px;
     display: flex; align-items: baseline; gap: 5px;
     line-height: 1.4;
   }
