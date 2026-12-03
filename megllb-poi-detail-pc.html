@@ -61,7 +61,7 @@
   .gallery {
     flex: 0 0 440px; width: 440px;
     border-radius: 10px;
-    align-self: center;
+    align-self: flex-start;   /* 大图顶部与卡片内容顶部齐平 */
   }
   /* 大图区 */
   .gallery-main {
@@ -109,7 +109,8 @@
   .strip-thumb:hover { opacity: .85; }
   .strip-thumb.on { opacity: 1; border-color: var(--brand); }
 
-  .hero-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  /* 文字列：底部预留缩略图条高度，使 CTA 下边缘对齐大图下边缘（而非缩略图条底部） */
+  .hero-info { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-bottom: 52px; }
   .hero-name-row { display: flex; align-items: center; gap: 8px; }
   .hero-name {
     margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3;
